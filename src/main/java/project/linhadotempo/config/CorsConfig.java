@@ -17,7 +17,8 @@ public class CorsConfig {
 
         config.setAllowedOrigins(List.of(
                 "http://localhost:5173",
-                "https://guia-do-viajante-frontend.vercel.app"
+                "https://guia-do-viajante-frontend.vercel.app",
+                "https://guia-do-viajante-frontend-gyz2.vercel.app"
         ));
 
         config.setAllowedMethods(List.of("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"));
