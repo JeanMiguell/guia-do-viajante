@@ -44,6 +44,9 @@ import java.util.stream.Stream;
 @RequiredArgsConstructor
 public class TimelineService {
 
+    private static final String DEFAULT_LAYOUT = "TEXT_LEFT";
+    private static final String TIMELINE_NOT_FOUND = "Não há linha do tempo encontrada com o ID fornecido.";
+
     private final TimelineRepository repository;
     private final CurrentUserProvider currentUserProvider;
     private final TimelineMapper timelineMapper;
@@ -107,6 +110,7 @@ public class TimelineService {
             eventDTO.setPeriodDescription(historyEvent.getPeriodDescription());
             eventDTO.setEventType(historyEvent.getEventType());
             eventDTO.setIntroText(historyEvent.getIntroText());
+            eventDTO.setBnccSkills(historyEvent.getBnccSkills());
             eventDTO.setImageUrl(historyEvent.getImageUrl());
 
             List<UnitFullDTO> units =
@@ -136,9 +140,10 @@ public class TimelineService {
                     contentDTO.setTitle(content.getTitle());
                     contentDTO.setContent(content.getContent());
                     contentDTO.setImageUrl(content.getImageUrl());
+                    contentDTO.setImageCaption(content.getImageCaption());
                     contentDTO.setPageOrder(content.getPageOrder());
                     contentDTO.setHint(content.getHint());
-                    contentDTO.setLayout(content.getLayout() != null ? content.getLayout() : "TEXT_LEFT");
+                    contentDTO.setLayout(content.getLayout() != null ? content.getLayout() : DEFAULT_LAYOUT);
 
                     contents.add(contentDTO);
                 }
@@ -213,6 +218,7 @@ public class TimelineService {
             historyEvent.setPeriodDescription(dto.getPeriodDescription());
             historyEvent.setEventType(dto.getEventType());
             historyEvent.setIntroText(dto.getIntroText());
+            historyEvent.setBnccSkills(dto.getBnccSkills());
             historyEvent.setImageUrl(dto.getImageUrl());
 
             unitOfWork.historyEventRepository.save(historyEvent);
@@ -264,8 +270,9 @@ public class TimelineService {
             content.setContent(dto.getContent());
             content.setHint(dto.getHint());
             content.setImageUrl(dto.getImageUrl());
+            content.setImageCaption(dto.getImageCaption());
             content.setPageOrder(dto.getPageOrder());
-            content.setLayout(dto.getLayout() != null ? dto.getLayout() : "TEXT_LEFT");
+            content.setLayout(dto.getLayout() != null ? dto.getLayout() : DEFAULT_LAYOUT);
 
             unitOfWork.unitContentRepository.save(content);
         }
@@ -345,6 +352,7 @@ public class TimelineService {
             historyEvent.setPeriodDescription(eventDTO.getPeriodDescription());
             historyEvent.setEventType(eventDTO.getEventType());
             historyEvent.setIntroText(eventDTO.getIntroText());
+            historyEvent.setBnccSkills(eventDTO.getBnccSkills());
             historyEvent.setImageUrl(eventDTO.getImageUrl());
 
             unitOfWork.historyEventRepository.save(historyEvent);
@@ -476,9 +484,10 @@ public class TimelineService {
             content.setTitle(contentDTO.getTitle());
             content.setContent(contentDTO.getContent());
             content.setImageUrl(contentDTO.getImageUrl());
+            content.setImageCaption(contentDTO.getImageCaption());
             content.setPageOrder(contentDTO.getPageOrder());
             content.setHint(contentDTO.getHint());
-            content.setLayout(contentDTO.getLayout() != null ? contentDTO.getLayout() : "TEXT_LEFT");
+            content.setLayout(contentDTO.getLayout() != null ? contentDTO.getLayout() : DEFAULT_LAYOUT);
 
             unitOfWork.unitContentRepository.save(content);
         }
@@ -514,7 +523,7 @@ public class TimelineService {
 
         Timeline timeline = repository.findById(timelineId)
                 .orElseThrow(() -> new ResourceNotFoundException(
-                        "Não há linha do tempo encontrada com o ID fornecido."
+                        TIMELINE_NOT_FOUND
                 ));
 
         return timelineMapper.toResponseDTO(timeline);
@@ -529,7 +538,7 @@ public class TimelineService {
 
         Timeline timeline = repository.findById(timelineId)
                 .orElseThrow(() -> new ResourceNotFoundException(
-                        "Não há linha do tempo encontrada com o ID fornecido."
+                        TIMELINE_NOT_FOUND
                 ));
 
         validateTimelineAccess(timeline, user);
@@ -551,7 +560,7 @@ public class TimelineService {
 
         Timeline timeline = repository.findById(timelineId)
                 .orElseThrow(() -> new ResourceNotFoundException(
-                        "Não há linha do tempo encontrada com o ID fornecido."
+                        TIMELINE_NOT_FOUND
                 ));
 
         validateTimelineAccess(timeline, user);

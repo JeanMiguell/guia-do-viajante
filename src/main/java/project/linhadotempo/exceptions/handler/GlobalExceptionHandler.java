@@ -1,6 +1,5 @@
 package project.linhadotempo.exceptions.handler;
 
-import org.apache.coyote.BadRequestException;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.HttpStatusCode;
@@ -11,9 +10,12 @@ import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.context.request.WebRequest;
+import org.springframework.web.multipart.MaxUploadSizeExceededException;
 import org.springframework.web.servlet.NoHandlerFoundException;
 import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExceptionHandler;
+import project.linhadotempo.exceptions.BadRequestException;
 import project.linhadotempo.exceptions.ConflictException;
+import project.linhadotempo.exceptions.EntityNotFoundException;
 import project.linhadotempo.exceptions.ExceptionResponse;
 import project.linhadotempo.exceptions.InvalidValueException;
 import project.linhadotempo.exceptions.NoContentException;
@@ -21,121 +23,109 @@ import project.linhadotempo.exceptions.ResourceAlreadyExistsException;
 import project.linhadotempo.exceptions.ResourceNotFoundException;
 import project.linhadotempo.exceptions.UnauthorizedException;
 
+import java.time.Clock;
 import java.time.LocalDateTime;
 import java.util.Date;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.Map;
 
+/**
+ * Transforma exceções em respostas HTTP. Todas as respostas de erro saem de um
+ * único método (body), com o mesmo formato: timestamp, status, error e message.
+ */
 @ControllerAdvice
 public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
 
-    private static final String DEFAULT_MESSAGE = "Ocorreu um erro inesperado. Por favor, tente novamente mais tarde.";
+    static final String KEY_TIMESTAMP = "timestamp";
+    static final String KEY_STATUS = "status";
+    static final String KEY_ERROR = "error";
+    static final String KEY_MESSAGE = "message";
 
-    @ExceptionHandler(ResourceNotFoundException.class)
-    public ResponseEntity<?> handleNotFound(ResourceNotFoundException ex) {
-        return buildResponse(ex.getMessage(), HttpStatus.NOT_FOUND);
+    static final String DEFAULT_MESSAGE = "Ocorreu um erro inesperado. Por favor, tente novamente mais tarde.";
+
+    /** Exceções do domínio e o status HTTP de cada uma. */
+    private static final Map<Class<? extends RuntimeException>, HttpStatus> DOMAIN_STATUS = Map.of(
+            ResourceNotFoundException.class, HttpStatus.NOT_FOUND,
+            EntityNotFoundException.class, HttpStatus.NOT_FOUND,
+            ConflictException.class, HttpStatus.CONFLICT,
+            ResourceAlreadyExistsException.class, HttpStatus.CONFLICT,
+            BadRequestException.class, HttpStatus.BAD_REQUEST,
+            InvalidValueException.class, HttpStatus.BAD_REQUEST,
+            UnauthorizedException.class, HttpStatus.UNAUTHORIZED,
+            NoContentException.class, HttpStatus.NO_CONTENT
+    );
+
+    private final Clock clock;
+
+    public GlobalExceptionHandler(Clock clock) {
+        this.clock = clock;
     }
 
-    @ExceptionHandler(ConflictException.class)
-    public ResponseEntity<?> handleConflict(ConflictException ex) {
-        return buildResponse(ex.getMessage(), HttpStatus.CONFLICT);
+    @ExceptionHandler({
+            ResourceNotFoundException.class,
+            EntityNotFoundException.class,
+            ConflictException.class,
+            ResourceAlreadyExistsException.class,
+            BadRequestException.class,
+            InvalidValueException.class,
+            UnauthorizedException.class,
+            NoContentException.class
+    })
+    public ResponseEntity<Object> handleDomain(RuntimeException ex) {
+        HttpStatus status = DOMAIN_STATUS.getOrDefault(ex.getClass(), HttpStatus.BAD_REQUEST);
+        return body(status, ex.getMessage());
     }
 
-    @ExceptionHandler(BadRequestException.class)
-    public ResponseEntity<?> handleBadRequest(BadRequestException ex) {
-        return buildResponse(ex.getMessage(), HttpStatus.BAD_REQUEST);
-    }
-
-    @ExceptionHandler(ResourceAlreadyExistsException.class)
-    public ResponseEntity<?> handleAlreadyExists(ResourceAlreadyExistsException ex) {
-        return buildResponse(ex.getMessage(), HttpStatus.CONFLICT);
-    }
-
-    @ExceptionHandler(UnauthorizedException.class)
-    public ResponseEntity<?> handleUnauthorized(UnauthorizedException ex) {
-        return buildResponse(ex.getMessage(), HttpStatus.UNAUTHORIZED);
-    }
-
-    @ExceptionHandler(InvalidValueException.class)
-    public ResponseEntity<?> handleInvalidValue(InvalidValueException ex) {
-        return buildResponse(ex.getMessage(), HttpStatus.BAD_REQUEST);
-    }
-
-    @ExceptionHandler(NoContentException.class)
-    public ResponseEntity<?> handleNoContent(NoContentException ex) {
-        return buildResponse(ex.getMessage(), HttpStatus.NO_CONTENT);
+    @ExceptionHandler(Exception.class)
+    public ResponseEntity<Object> handleGeneric(Exception ex) {
+        logger.error("Erro não tratado", ex);
+        return body(HttpStatus.INTERNAL_SERVER_ERROR, DEFAULT_MESSAGE);
     }
 
     @Override
     protected ResponseEntity<Object> handleNoHandlerFoundException(
-            NoHandlerFoundException ex,
-            HttpHeaders headers,
-            HttpStatusCode status,
-            WebRequest request) {
-
-        String message = "Rota não encontrada: " + ex.getRequestURL();
-
-        Map<String, Object> body = new HashMap<>();
-        body.put("timestamp", LocalDateTime.now());
-        body.put("status", HttpStatus.NOT_FOUND.value());
-        body.put("error", HttpStatus.NOT_FOUND.getReasonPhrase());
-        body.put("message", message);
-
-        return new ResponseEntity<>(body, HttpStatus.NOT_FOUND);
-    }
-
-    @Override
-    protected ResponseEntity<Object> handleMethodArgumentNotValid(
-            MethodArgumentNotValidException ex,
-            HttpHeaders headers,
-            HttpStatusCode status,
-            WebRequest request) {
-
-        Map<String, String> errors = new HashMap<>();
-
-        for (FieldError err : ex.getBindingResult().getFieldErrors()) {
-            errors.put(err.getField(), err.getDefaultMessage());
-        }
-
-        ExceptionResponse exceptionResponse = new ExceptionResponse(
-                new Date(),
-                "Erro de validação",
-                request.getDescription(false));
-
-        exceptionResponse.setValidationErrors(errors);
-
-        return new ResponseEntity<>(exceptionResponse, HttpStatus.BAD_REQUEST);
+            NoHandlerFoundException ex, HttpHeaders headers, HttpStatusCode status, WebRequest request) {
+        return body(HttpStatus.NOT_FOUND, "Rota não encontrada: " + ex.getRequestURL());
     }
 
     @Override
     protected ResponseEntity<Object> handleHttpRequestMethodNotSupported(
-            HttpRequestMethodNotSupportedException ex,
-            HttpHeaders headers,
-            HttpStatusCode status,
-            WebRequest request) {
-
-        String message = "Método HTTP não suportado: " + ex.getMethod();
-
-        Map<String, Object> body = new HashMap<>();
-        body.put("timestamp", LocalDateTime.now());
-        body.put("status", HttpStatus.METHOD_NOT_ALLOWED.value());
-        body.put("error", HttpStatus.METHOD_NOT_ALLOWED.getReasonPhrase());
-        body.put("message", message);
-
-        return new ResponseEntity<>(body, HttpStatus.METHOD_NOT_ALLOWED);
+            HttpRequestMethodNotSupportedException ex, HttpHeaders headers, HttpStatusCode status, WebRequest request) {
+        return body(HttpStatus.METHOD_NOT_ALLOWED, "Método HTTP não suportado: " + ex.getMethod());
     }
 
-    @ExceptionHandler(Exception.class)
-    public ResponseEntity<?> handleGeneric(Exception ex) {
-        return buildResponse(DEFAULT_MESSAGE, HttpStatus.INTERNAL_SERVER_ERROR);
+    @Override
+    protected ResponseEntity<Object> handleMethodArgumentNotValid(
+            MethodArgumentNotValidException ex, HttpHeaders headers, HttpStatusCode status, WebRequest request) {
+
+        Map<String, String> errors = new HashMap<>();
+        for (FieldError err : ex.getBindingResult().getFieldErrors()) {
+            errors.put(err.getField(), err.getDefaultMessage());
+        }
+
+        ExceptionResponse response = new ExceptionResponse(
+                Date.from(clock.instant()),
+                "Erro de validação",
+                request.getDescription(false));
+        response.setValidationErrors(errors);
+
+        return new ResponseEntity<>(response, HttpStatus.BAD_REQUEST);
     }
 
-    private ResponseEntity<Map<String, Object>> buildResponse(String message, HttpStatus status) {
-        Map<String, Object> body = new HashMap<>();
-        body.put("timestamp", LocalDateTime.now());
-        body.put("status", status.value());
-        body.put("error", status.getReasonPhrase());
-        body.put("message", message);
+    @Override
+    protected ResponseEntity<Object> handleMaxUploadSizeExceededException(
+            MaxUploadSizeExceededException ex, HttpHeaders headers, HttpStatusCode status, WebRequest request) {
+        return body(HttpStatus.PAYLOAD_TOO_LARGE, "Arquivo muito grande. O limite é de 10 MB.");
+    }
+
+    /** Corpo padrão de erro. */
+    ResponseEntity<Object> body(HttpStatus status, String message) {
+        Map<String, Object> body = new LinkedHashMap<>();
+        body.put(KEY_TIMESTAMP, LocalDateTime.now(clock));
+        body.put(KEY_STATUS, status.value());
+        body.put(KEY_ERROR, status.getReasonPhrase());
+        body.put(KEY_MESSAGE, message);
         return new ResponseEntity<>(body, status);
     }
 }

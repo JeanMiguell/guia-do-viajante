@@ -16,6 +16,7 @@ public interface UnitContentRepository extends JpaRepository<UnitContent, UUID> 
             uc.title AS title,
             uc.content AS content,
             uc.imageUrl AS imageUrl,
+            uc.imageCaption AS imageCaption,
             uc.pageOrder AS pageOrder,
             uc.hint AS hint,
             uc.layout AS layout

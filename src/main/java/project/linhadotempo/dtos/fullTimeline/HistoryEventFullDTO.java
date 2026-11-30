@@ -31,6 +31,8 @@ public class HistoryEventFullDTO {
 
     private String introText;
 
+    private String bnccSkills;
+
     private String imageUrl;
 
     private List<UnitFullDTO> units;

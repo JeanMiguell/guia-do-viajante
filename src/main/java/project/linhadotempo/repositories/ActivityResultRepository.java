@@ -2,7 +2,6 @@ package project.linhadotempo.repositories;
 
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
-import org.springframework.data.repository.query.Param;
 import project.linhadotempo.models.ActivityResult;
 
 import java.util.List;
@@ -17,6 +16,8 @@ public interface ActivityResultRepository extends JpaRepository<ActivityResult, 
 
     Optional<ActivityResult> findByUserIdAndActivityId(UUID userId, UUID activityId);
 
+    Optional<ActivityResult> findFirstByUserIdAndActivityIdOrderByCompletedAtDesc(UUID userId, UUID activityId);
+
     @Query("""
         SELECT ar FROM ActivityResult ar
         JOIN ar.activity a
@@ -30,8 +31,8 @@ public interface ActivityResultRepository extends JpaRepository<ActivityResult, 
         ORDER BY a.type, ar.completedAt
     """)
     List<ActivityResult> findByUserAndTimeline(
-            @Param("userId") UUID userId,
-            @Param("timelineId") UUID timelineId
+            UUID userId,
+            UUID timelineId
     );
 
     @Query("""
@@ -47,8 +48,8 @@ public interface ActivityResultRepository extends JpaRepository<ActivityResult, 
         AND (ut.id = :timelineId OR at.id = :timelineId)
     """)
     long countApprovedByUserAndTimeline(
-            @Param("userId") UUID userId,
-            @Param("timelineId") UUID timelineId
+            UUID userId,
+            UUID timelineId
     );
 
     @Query("""
@@ -63,7 +64,7 @@ public interface ActivityResultRepository extends JpaRepository<ActivityResult, 
         AND (ut.id = :timelineId OR at.id = :timelineId)
     """)
     long countAttemptedByUserAndTimeline(
-            @Param("userId") UUID userId,
-            @Param("timelineId") UUID timelineId
+            UUID userId,
+            UUID timelineId
     );
 }

@@ -20,4 +20,13 @@ public class QuestionDTO {
 
     private List<AlternativeDTO> alternatives;
     private List<AssociationItemDTO> associations;
+    private String hint;
+    private boolean answered;
+    private Boolean answeredCorrectly;
+
+    // Preenchidos só para questões já respondidas na tentativa atual (revisão ao voltar).
+    private UUID selectedAnswerId;
+    private UUID correctAlternativeId;
+    private String correctAnswerText;
+    private String explanation;
 }

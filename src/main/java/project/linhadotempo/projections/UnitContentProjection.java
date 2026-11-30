@@ -8,6 +8,7 @@ public interface UnitContentProjection {
     String getTitle();
     String getContent();
     String getImageUrl();
+    String getImageCaption();
     Integer getPageOrder();
     String getHint();
     String getLayout();

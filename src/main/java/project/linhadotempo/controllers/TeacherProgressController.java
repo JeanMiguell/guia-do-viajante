@@ -1,5 +1,6 @@
 package project.linhadotempo.controllers;
 
+import project.linhadotempo.constants.ApiDocs;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
@@ -28,8 +29,8 @@ public class TeacherProgressController {
     @Operation(summary = "Listar alunos com resumo de progresso")
     @ApiResponses(value = {
             @ApiResponse(responseCode = "200", description = "Lista de alunos retornada com sucesso"),
-            @ApiResponse(responseCode = "403", description = "Você não possui acesso a esta linha do tempo"),
-            @ApiResponse(responseCode = "404", description = "Linha do tempo não encontrada")
+            @ApiResponse(responseCode = "403", description = ApiDocs.TIMELINE_ACCESS_DENIED),
+            @ApiResponse(responseCode = "404", description = ApiDocs.TIMELINE_NOT_FOUND)
     })
     @GetMapping
     public Page<StudentProgressSummaryDTO> getStudentsSummary(
@@ -42,7 +43,7 @@ public class TeacherProgressController {
     @Operation(summary = "Ver progresso detalhado de um aluno")
     @ApiResponses(value = {
             @ApiResponse(responseCode = "200", description = "Progresso do aluno retornado com sucesso"),
-            @ApiResponse(responseCode = "403", description = "Você não possui acesso a esta linha do tempo"),
+            @ApiResponse(responseCode = "403", description = ApiDocs.TIMELINE_ACCESS_DENIED),
             @ApiResponse(responseCode = "404", description = "Linha do tempo ou aluno não encontrado")
     })
     @GetMapping("/{studentId}/progress")

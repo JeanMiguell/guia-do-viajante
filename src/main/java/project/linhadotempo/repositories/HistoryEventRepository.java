@@ -31,6 +31,7 @@ public interface HistoryEventRepository extends JpaRepository<HistoryEvent, UUID
                    h.periodDescription AS periodDescription,
                    h.eventType AS eventType,
                    h.introText AS introText,
+                   h.bnccSkills AS bnccSkills,
                    h.imageUrl AS imageUrl
             FROM HistoryEvent h
             WHERE h.timeline.id = :timelineId

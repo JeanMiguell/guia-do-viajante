@@ -21,6 +21,8 @@ public class UnitContentFullDTO {
 
     private String imageUrl;
 
+    private String imageCaption;
+
     private Integer pageOrder;
 
     private String hint;

@@ -28,6 +28,12 @@ public class Question extends BaseEntity {
     @Column(columnDefinition = "TEXT")
     private String statement;
 
+    @Column(columnDefinition = "TEXT")
+    private String hint;
+
+    @Column(columnDefinition = "TEXT")
+    private String explanation;
+
     @Enumerated(EnumType.STRING)
     private QuestionType type;
 

@@ -37,6 +37,7 @@ public interface UserRepository extends JpaRepository<User, UUID> {
         u.id AS id,
         u.name AS name,
         u.email AS email,
+        u.avatar AS avatar,
         CASE
             WHEN :timelineId IS NOT NULL AND EXISTS (
                 SELECT ut.id
@@ -46,7 +47,18 @@ public interface UserRepository extends JpaRepository<User, UUID> {
             )
             THEN true
             ELSE false
-        END AS alreadyInvited
+        END AS alreadyInvited,
+        CASE
+            WHEN :timelineId IS NOT NULL AND EXISTS (
+                SELECT ut2.id
+                FROM UserTimeline ut2
+                WHERE ut2.user.id = u.id
+                  AND ut2.timeline.id = :timelineId
+                  AND ut2.accepted = true
+            )
+            THEN true
+            ELSE false
+        END AS alreadyJoined
     FROM User u
     WHERE u.userType = project.linhadotempo.enums.UserType.STUDENT
 """)

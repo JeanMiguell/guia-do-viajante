@@ -1,5 +1,6 @@
 package project.linhadotempo.controllers;
 
+import project.linhadotempo.constants.ApiDocs;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
@@ -32,7 +33,7 @@ public class UnitController {
     @Operation(summary = "Listar unidades de uma linha do tempo")
     @ApiResponses(value = {
             @ApiResponse(responseCode = "200", description = "Unidades retornadas com sucesso"),
-            @ApiResponse(responseCode = "404", description = "Linha do tempo não encontrada")
+            @ApiResponse(responseCode = "404", description = ApiDocs.TIMELINE_NOT_FOUND)
     })
     @GetMapping("/timeline/{timelineId}")
     public ResponseEntity<List<UnitSimpleDTO>> getUnitsByTimeline(
@@ -49,15 +50,15 @@ public class UnitController {
     )
     @ApiResponses(value = {
             @ApiResponse(responseCode = "200", description = "Unidades retornadas com sucesso"),
-            @ApiResponse(responseCode = "404", description = "Evento não encontrado"),
-            @ApiResponse(responseCode = "400", description = "UUID inválido")
+            @ApiResponse(responseCode = "404", description = ApiDocs.EVENT_NOT_FOUND),
+            @ApiResponse(responseCode = "400", description = ApiDocs.INVALID_UUID)
     })
     @GetMapping("/{eventId}/units")
     public ResponseEntity<List<UnitDTO>> getUnitsByEvent(
             @Parameter(
                     description = "ID do evento histórico",
                     required = true,
-                    example = "3fa85f64-5717-4562-b3fc-2c963f66afa6"
+                    example = ApiDocs.EXAMPLE_UUID
             )
             @PathVariable UUID eventId
     ) {
@@ -72,14 +73,14 @@ public class UnitController {
     )
     @ApiResponses(value = {
             @ApiResponse(responseCode = "200", description = "Conteúdo retornado com sucesso"),
-            @ApiResponse(responseCode = "404", description = "Unidade não encontrada"),
-            @ApiResponse(responseCode = "401", description = "Não autenticado")
+            @ApiResponse(responseCode = "404", description = ApiDocs.UNIT_NOT_FOUND),
+            @ApiResponse(responseCode = "401", description = ApiDocs.UNAUTHORIZED)
     })
     @GetMapping("/{unitId}/contents")
     public List<UnitContentDTO> getContents(
             @Parameter(
                     description = "ID da unidade",
-                    example = "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+                    example = ApiDocs.EXAMPLE_UUID,
                     required = true
             )
             @PathVariable UUID unitId
@@ -93,15 +94,15 @@ public class UnitController {
     )
     @ApiResponses(value = {
             @ApiResponse(responseCode = "200", description = "Unidade encontrada com sucesso"),
-            @ApiResponse(responseCode = "404", description = "Unidade não encontrada"),
-            @ApiResponse(responseCode = "400", description = "UUID inválido")
+            @ApiResponse(responseCode = "404", description = ApiDocs.UNIT_NOT_FOUND),
+            @ApiResponse(responseCode = "400", description = ApiDocs.INVALID_UUID)
     })
     @GetMapping("/units/{unitId}")
     public ResponseEntity<UnitDTO> getUnitById(
             @Parameter(
                     description = "ID da unidade",
                     required = true,
-                    example = "3fa85f64-5717-4562-b3fc-2c963f66afa6"
+                    example = ApiDocs.EXAMPLE_UUID
             )
             @PathVariable UUID unitId
     ) {

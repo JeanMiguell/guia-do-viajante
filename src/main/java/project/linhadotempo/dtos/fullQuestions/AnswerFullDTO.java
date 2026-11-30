@@ -18,4 +18,6 @@ public class AnswerFullDTO {
     private String text;
 
     private Boolean isCorrect;
+
+    private Integer position;
 }

@@ -1,5 +1,6 @@
 package project.linhadotempo.controllers;
 
+import project.linhadotempo.constants.ApiDocs;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
@@ -49,8 +50,8 @@ public class ActivityController {
     @Operation(summary = "Criar múltiplas atividades de uma vez.")
     @ApiResponses(value = {
             @ApiResponse(responseCode = "201", description = "Atividades criadas com sucesso."),
-            @ApiResponse(responseCode = "400", description = "Dados inválidos."),
-            @ApiResponse(responseCode = "401", description = "Usuário não autenticado.")
+            @ApiResponse(responseCode = "400", description = ApiDocs.INVALID_DATA),
+            @ApiResponse(responseCode = "401", description = ApiDocs.UNAUTHORIZED)
     })
     public List<GenericResponseDTO> createFullActivitiesBatch(
             @RequestBody List<ActivityFullCreateDTO> dtos
@@ -63,8 +64,8 @@ public class ActivityController {
     @Operation(summary = "Criar atividade completa com questões e respostas.")
     @ApiResponses(value = {
             @ApiResponse(responseCode = "201", description = "Atividade criada com sucesso."),
-            @ApiResponse(responseCode = "400", description = "Dados inválidos."),
-            @ApiResponse(responseCode = "401", description = "Usuário não autenticado.")
+            @ApiResponse(responseCode = "400", description = ApiDocs.INVALID_DATA),
+            @ApiResponse(responseCode = "401", description = ApiDocs.UNAUTHORIZED)
     })
     public GenericResponseDTO createFullActivity(
             @Valid @RequestBody ActivityFullCreateDTO dto
@@ -80,9 +81,9 @@ public class ActivityController {
     @Operation(summary = "Atualizar atividade completa.")
     @ApiResponses(value = {
             @ApiResponse(responseCode = "200", description = "Atividade atualizada com sucesso."),
-            @ApiResponse(responseCode = "400", description = "Dados inválidos."),
-            @ApiResponse(responseCode = "401", description = "Usuário não autenticado."),
-            @ApiResponse(responseCode = "404", description = "Atividade não encontrada.")
+            @ApiResponse(responseCode = "400", description = ApiDocs.INVALID_DATA),
+            @ApiResponse(responseCode = "401", description = ApiDocs.UNAUTHORIZED),
+            @ApiResponse(responseCode = "404", description = ApiDocs.ACTIVITY_NOT_FOUND)
     })
     public GenericResponseDTO updateFullActivity(
             @PathVariable UUID activityId,
@@ -100,7 +101,7 @@ public class ActivityController {
     @Operation(summary = "Buscar atividades da timeline.")
     @ApiResponses(value = {
             @ApiResponse(responseCode = "200", description = "Atividades encontradas."),
-            @ApiResponse(responseCode = "401", description = "Usuário não autenticado."),
+            @ApiResponse(responseCode = "401", description = ApiDocs.UNAUTHORIZED),
             @ApiResponse(responseCode = "404", description = "Timeline não encontrada.")
     })
     public Page<ActivityFullDTO> findActivitiesByTimeline(
@@ -136,11 +137,24 @@ public class ActivityController {
     )
     @ApiResponses(value = {
             @ApiResponse(responseCode = "200", description = "Atividade encontrada com sucesso"),
-            @ApiResponse(responseCode = "404", description = "Atividade não encontrada")
+            @ApiResponse(responseCode = "404", description = ApiDocs.ACTIVITY_NOT_FOUND)
     })
     @GetMapping("/{activityId}")
     public ActivityDTO getActivity(@PathVariable UUID activityId) {
         return activityService.getActivity(activityId);
+    }
+
+    @Operation(
+            summary = "Revisar exercício feito",
+            description = "Retorna as questões com a última resposta do aluno, a resposta correta e a explicação."
+    )
+    @ApiResponses(value = {
+            @ApiResponse(responseCode = "200", description = "Revisão retornada com sucesso"),
+            @ApiResponse(responseCode = "404", description = ApiDocs.ACTIVITY_NOT_FOUND)
+    })
+    @GetMapping("/{activityId}/review")
+    public ActivityDTO getReview(@PathVariable UUID activityId) {
+        return activityService.getReview(activityId);
     }
 
     @Operation(
@@ -149,12 +163,27 @@ public class ActivityController {
     )
     @ApiResponses(value = {
             @ApiResponse(responseCode = "200", description = "Resposta processada com sucesso"),
-            @ApiResponse(responseCode = "400", description = "Dados inválidos"),
+            @ApiResponse(responseCode = "400", description = ApiDocs.INVALID_DATA),
             @ApiResponse(responseCode = "404", description = "Pergunta ou alternativa não encontrada")
     })
     @PostMapping("/answer")
     public AnswerResponseDTO answer(@RequestBody AnswerRequestDTO request) {
         return activityService.answerQuestion(request);
+    }
+
+    @PostMapping("/{activityId}/questions")
+    @ResponseStatus(HttpStatus.CREATED)
+    @Operation(summary = "Acrescentar questões a uma atividade, sem alterar as que já existem.")
+    @ApiResponses(value = {
+            @ApiResponse(responseCode = "201", description = "Questões adicionadas."),
+            @ApiResponse(responseCode = "400", description = ApiDocs.INVALID_DATA),
+            @ApiResponse(responseCode = "401", description = ApiDocs.UNAUTHORIZED)
+    })
+    public GenericResponseDTO appendQuestions(
+            @PathVariable UUID activityId,
+            @RequestBody List<project.linhadotempo.dtos.fullQuestions.QuestionCreateDTO> questions
+    ) {
+        return activityService.appendQuestions(activityId, questions);
     }
 
     @Operation(
@@ -164,7 +193,7 @@ public class ActivityController {
     @ApiResponses(value = {
             @ApiResponse(responseCode = "200", description = "Atividade finalizada com sucesso"),
             @ApiResponse(responseCode = "400", description = "Atividade incompleta"),
-            @ApiResponse(responseCode = "404", description = "Atividade não encontrada")
+            @ApiResponse(responseCode = "404", description = ApiDocs.ACTIVITY_NOT_FOUND)
     })
     @PostMapping("/{activityId}/finish")
     public ActivityResultResponseDTO finish(@PathVariable UUID activityId) {
@@ -177,7 +206,7 @@ public class ActivityController {
     )
     @ApiResponses(value = {
             @ApiResponse(responseCode = "200", description = "Progresso retornado com sucesso"),
-            @ApiResponse(responseCode = "404", description = "Atividade não encontrada")
+            @ApiResponse(responseCode = "404", description = ApiDocs.ACTIVITY_NOT_FOUND)
     })
     @GetMapping("/{activityId}/progress")
     public ActivityProgressDTO getProgress(@PathVariable UUID activityId) {
@@ -190,7 +219,7 @@ public class ActivityController {
     )
     @ApiResponses(value = {
             @ApiResponse(responseCode = "200", description = "Avaliações retornadas com sucesso"),
-            @ApiResponse(responseCode = "404", description = "Evento não encontrado")
+            @ApiResponse(responseCode = "404", description = ApiDocs.EVENT_NOT_FOUND)
     })
     @GetMapping("/timeline/{timelineId}/evaluations")
     public Page<TimelineEvaluationDTO> getEvaluationsByTimeline(

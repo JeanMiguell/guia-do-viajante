@@ -31,5 +31,7 @@ public class HistoryEventCreateDTO {
     @NotBlank(message = "O texto introdutório é obrigatório.")
     private String introText;
 
+    private String bnccSkills;
+
     private String imageUrl;
 }

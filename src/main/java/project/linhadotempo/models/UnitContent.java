@@ -36,6 +36,10 @@ public class UnitContent extends BaseEntity implements Serializable {
     @Column(name = "image_url", length = 500)
     private String imageUrl;
 
+    /** Legenda da imagem (o que ela mostra e se é ilustração ou fonte histórica). */
+    @Column(name = "image_caption", length = 500)
+    private String imageCaption;
+
     @Column(name = "page_order", nullable = false)
     private Integer pageOrder;
 

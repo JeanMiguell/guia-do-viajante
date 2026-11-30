@@ -20,4 +20,5 @@ public class StudentProgressSummaryDTO {
     private long totalUnits;
     private long activitiesApproved;
     private long activitiesAttempted;
+    private String avatar;
 }

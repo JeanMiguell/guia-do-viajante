@@ -1,5 +1,6 @@
 package project.linhadotempo.controllers;
 
+import project.linhadotempo.constants.ApiDocs;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
@@ -58,7 +59,7 @@ public class UserTimelineController {
     @ApiResponses(value = {
             @ApiResponse(responseCode = "200", description = "Convite aceito com sucesso"),
             @ApiResponse(responseCode = "403", description = "Somente estudantes podem aceitar convites"),
-            @ApiResponse(responseCode = "404", description = "Convite não encontrado")
+            @ApiResponse(responseCode = "404", description = ApiDocs.INVITE_NOT_FOUND)
     })
     @PatchMapping("/{inviteId}/accept")
     public String acceptInvite(@PathVariable UUID inviteId) {
@@ -69,7 +70,7 @@ public class UserTimelineController {
     @ApiResponses(value = {
             @ApiResponse(responseCode = "200", description = "Convite recusado com sucesso"),
             @ApiResponse(responseCode = "403", description = "Somente estudantes podem recusar convites"),
-            @ApiResponse(responseCode = "404", description = "Convite não encontrado")
+            @ApiResponse(responseCode = "404", description = ApiDocs.INVITE_NOT_FOUND)
     })
     @DeleteMapping("/{inviteId}/reject")
     public String rejectInvite(@PathVariable UUID inviteId) {

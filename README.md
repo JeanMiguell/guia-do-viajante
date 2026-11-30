@@ -1,8 +1,8 @@
 <div align="center">
 
-# Guia do Viajante do Tempo — Backend
+# Guia do Viajante — Backend
 
-API REST da plataforma educacional **Guia do Viajante do Tempo**, onde professores criam linhas do tempo interativas e alunos aprendem navegando por eventos históricos, unidades de conteúdo e atividades avaliativas.
+API REST da plataforma educacional **Guia do Viajante**, onde professores criam linhas do tempo interativas e alunos aprendem navegando por eventos históricos, unidades de conteúdo e atividades avaliativas.
 
 ![Java](https://img.shields.io/badge/Java_17-ED8B00?style=for-the-badge&logo=openjdk&logoColor=white)
 ![Spring Boot](https://img.shields.io/badge/Spring_Boot_3.2-6DB33F?style=for-the-badge&logo=spring-boot&logoColor=white)
@@ -108,6 +108,11 @@ GOOGLE_CLIENT_ID=seu_client_id.apps.googleusercontent.com
 
 # Servidor
 SPRING_SERVER_PORT=8080
+
+# Conta admin (criada/atualizada na inicialização da API)
+ADMIN_NAME=Admin
+ADMIN_EMAIL=admin@seudominio.com
+ADMIN_PASSWORD=troque_por_uma_senha_forte
 ```
 
 ### 4. Execute

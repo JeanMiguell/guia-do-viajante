@@ -30,7 +30,11 @@ public class HistoryEventDTO {
 
     private String introText;
 
+    private String bnccSkills;
+
     private Boolean unlocked;
+
+    private Boolean completed;
 
     private String imageUrl;
 }

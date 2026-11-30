@@ -22,4 +22,7 @@ public class StudentDetailedProgressDTO {
     private List<ActivityResultDetailDTO> fixationResults;
     private List<ActivityResultDetailDTO> evaluativeResults;
     private List<ActivityResultDetailDTO> assessmentResults;
+    private String avatar;
+    /** Progresso agrupado por evento, na ordem da linha do tempo. */
+    private List<EventProgressDTO> events;
 }

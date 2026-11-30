@@ -1,5 +1,6 @@
 package project.linhadotempo.controllers;
 
+import project.linhadotempo.constants.ApiDocs;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
@@ -29,8 +30,8 @@ public class ResultController {
     )
     @ApiResponses(value = {
             @ApiResponse(responseCode = "200", description = "Resultados retornados com sucesso"),
-            @ApiResponse(responseCode = "401", description = "Usuário não autenticado"),
-            @ApiResponse(responseCode = "404", description = "Linha do tempo não encontrada")
+            @ApiResponse(responseCode = "401", description = ApiDocs.UNAUTHORIZED),
+            @ApiResponse(responseCode = "404", description = ApiDocs.TIMELINE_NOT_FOUND)
     })
     @GetMapping("/timeline/{timelineId}")
     public List<EventResultDTO> getUserResults(

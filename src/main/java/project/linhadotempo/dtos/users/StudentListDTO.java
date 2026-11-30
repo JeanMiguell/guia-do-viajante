@@ -16,5 +16,7 @@ public class StudentListDTO {
     private UUID id;
     private String name;
     private String email;
+    private String avatar;
     private Boolean alreadyInvited;
+    private Boolean alreadyJoined;
 }

@@ -24,6 +24,10 @@ public class Answer extends BaseEntity {
     @Column
     private Boolean isCorrect;
 
+    /** ORDER: lugar certo do bloco. DRAG_BLANKS: número da lacuna (null nos distratores). */
+    @Column
+    private Integer position;
+
     @ManyToOne
     @JoinColumn(name = "question_id", nullable = false)
     private Question question;

@@ -14,10 +14,8 @@ import java.time.LocalDate;
 @NoArgsConstructor
 public class CompleteProfileDTO {
 
-    @NotNull(message = "Data de nascimento é obrigatória")
     private LocalDate birthDate;
 
-    @NotNull(message = "Gênero é obrigatório")
     private UserGender gender;
 
     private String avatar;

@@ -21,6 +21,12 @@
     <properties>
         <java.version>17</java.version>
         <lombok.version>1.18.46</lombok.version>
+
+        <!-- SonarQube (P16): as migrations com seeds de conteúdo são dados, não código;
+             ficam fora da análise e do cálculo de duplicação. -->
+        <sonar.exclusions>src/main/resources/db/migration/**</sonar.exclusions>
+        <sonar.cpd.exclusions>src/main/resources/db/migration/**,src/main/java/project/linhadotempo/dtos/**</sonar.cpd.exclusions>
+        <sonar.coverage.exclusions>src/main/java/project/linhadotempo/dtos/**,src/main/java/project/linhadotempo/models/**,src/main/java/project/linhadotempo/projections/**</sonar.coverage.exclusions>
     </properties>
 
     <dependencies>

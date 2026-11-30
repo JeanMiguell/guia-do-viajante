@@ -1,5 +1,7 @@
 package project.linhadotempo.services;
 
+import java.time.Clock;
+
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import project.linhadotempo.models.Unit;
@@ -18,6 +20,7 @@ import java.util.stream.Collectors;
 public class UserUnitProgressService {
 
     private final UserUnitProgressRepository repository;
+    private final Clock clock;
 
     public void markUnitAsCompleted(User user, Unit unit) {
 
@@ -32,7 +35,7 @@ public class UserUnitProgressService {
 
         progress.setCompleted(true);
         progress.setProgressPercentage(100);
-        progress.setCompletedAt(LocalDateTime.now());
+        progress.setCompletedAt(LocalDateTime.now(clock));
 
         repository.save(progress);
     }

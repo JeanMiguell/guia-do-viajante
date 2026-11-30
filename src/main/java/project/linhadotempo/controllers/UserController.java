@@ -1,5 +1,6 @@
 package project.linhadotempo.controllers;
 
+import project.linhadotempo.constants.ApiDocs;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
@@ -10,6 +11,7 @@ import jakarta.validation.Valid;
 import org.springframework.web.bind.annotation.*;
 import project.linhadotempo.dtos.users.CompleteProfileDTO;
 import project.linhadotempo.dtos.users.StudentListDTO;
+import project.linhadotempo.dtos.users.UpdateProfileDTO;
 import project.linhadotempo.dtos.users.UserDTO;
 import project.linhadotempo.services.UserService;
 
@@ -41,7 +43,7 @@ public class UserController {
     @Operation(summary = "Buscar usuário autenticado")
     @ApiResponses(value = {
             @ApiResponse(responseCode = "200", description = "Usuário retornado com sucesso"),
-            @ApiResponse(responseCode = "401", description = "Não autenticado")
+            @ApiResponse(responseCode = "401", description = ApiDocs.UNAUTHORIZED)
     })
     @GetMapping("/me")
     public ResponseEntity<UserDTO> getCurrentUser() {
@@ -58,6 +60,17 @@ public class UserController {
     public ResponseEntity<Void> completeProfile(@Valid @RequestBody CompleteProfileDTO dto) {
         userService.completeProfile(dto);
         return ResponseEntity.noContent().build();
+    }
+
+    @Operation(summary = "Atualizar o próprio perfil", description = "Muda o nome e/ou a foto do usuário logado. Campos ausentes não mudam; avatar vazio remove a foto.")
+    @ApiResponses(value = {
+            @ApiResponse(responseCode = "200", description = "Perfil atualizado"),
+            @ApiResponse(responseCode = "400", description = ApiDocs.INVALID_DATA),
+            @ApiResponse(responseCode = "401", description = ApiDocs.UNAUTHORIZED)
+    })
+    @PatchMapping("/me")
+    public ResponseEntity<UserDTO> updateProfile(@Valid @RequestBody UpdateProfileDTO dto) {
+        return ResponseEntity.ok(userService.updateProfile(dto));
     }
 
     @Operation(summary = "Deletar usuário por ID")

@@ -7,9 +7,8 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import project.linhadotempo.models.User;
 
+import java.time.Clock;
 import java.time.Instant;
-import java.time.LocalDateTime;
-import java.time.ZoneOffset;
 import java.time.temporal.ChronoUnit;
 import java.util.Date;
 
@@ -19,11 +18,17 @@ public class JwtTokenProvider {
     @Value("${api.security.token.secret}")
     private String secret;
 
+    private final Clock clock;
+
+    public JwtTokenProvider(Clock clock) {
+        this.clock = clock;
+    }
+
     public String generateToken(User user) {
         return JWT.create()
                 .withIssuer("Linha-Do-Tempo-api")
                 .withSubject(user.getEmail())
-                .withExpiresAt(Date.from(Instant.now().plus(7, ChronoUnit.DAYS)))
+                .withExpiresAt(Date.from(Instant.now(clock).plus(7, ChronoUnit.DAYS)))
                 .sign(com.auth0.jwt.algorithms.Algorithm.HMAC256(secret));
     }
 
@@ -39,7 +44,4 @@ public class JwtTokenProvider {
         }
     }
 
-    private Instant genExpirationDate() {
-        return LocalDateTime.now().plusHours(2).toInstant(ZoneOffset.of("-03:00"));
-    }
 }

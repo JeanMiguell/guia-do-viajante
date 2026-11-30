@@ -1,5 +1,7 @@
 package project.linhadotempo.services;
 
+import java.time.Clock;
+
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -30,6 +32,7 @@ import project.linhadotempo.repositories.ActivityRepository;
 import project.linhadotempo.repositories.UserTimelineRepository;
 import project.linhadotempo.utils.ActivityUnitOfWork;
 import project.linhadotempo.utils.CurrentUserProvider;
+import project.linhadotempo.utils.TextNormalizer;
 
 import java.time.LocalDateTime;
 import java.util.*;
@@ -39,6 +42,7 @@ import java.util.*;
 public class ActivityService {
 
     private final QuestionService questionService;
+    private final Clock clock;
     private final ActivityMapper activityMapper;
     private final AnswerService answerService;
     private final UserAnswerService userAnswerService;
@@ -142,6 +146,9 @@ public class ActivityService {
                     questionDTO.getStatement()
             );
 
+            question.setHint(blankToNull(questionDTO.getHint()));
+            question.setExplanation(blankToNull(questionDTO.getExplanation()));
+
             question.setType(
                     questionDTO.getType()
             );
@@ -164,6 +171,8 @@ public class ActivityService {
                 answer.setIsCorrect(
                         answerDTO.getIsCorrect()
                 );
+
+                answer.setPosition(answerDTO.getPosition());
 
                 answer.setQuestion(question);
 
@@ -202,6 +211,52 @@ public class ActivityService {
 
             return activityMapper.toDTO(projection, available, existingResult);
         });
+    }
+
+    /**
+     * Acrescenta questões a uma atividade sem mexer nas que já existem
+     * (as respostas dos alunos continuam ligadas a elas). Usado pela atualização por planilha.
+     */
+    @Transactional
+    public GenericResponseDTO appendQuestions(UUID activityId, List<QuestionCreateDTO> questions) {
+
+        User user = currentUserProvider.getAuthenticatedUser();
+
+        Activity activity = activityUnitOfWork.activityRepository()
+                .findById(activityId)
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "Não há atividade encontrada com o ID fornecido."
+                ));
+
+        Timeline timeline = activity.getUnit() != null
+                ? activity.getUnit().getHistoryEvent().getTimeline()
+                : activity.getHistoryEvent().getTimeline();
+        validateTimelineAccess(timeline, user);
+
+        if (questions == null || questions.isEmpty()) {
+            throw new BadRequestException("Envie pelo menos uma questão.");
+        }
+
+        for (QuestionCreateDTO questionDTO : questions) {
+            Question question = new Question();
+            question.setStatement(questionDTO.getStatement());
+            question.setHint(blankToNull(questionDTO.getHint()));
+            question.setExplanation(blankToNull(questionDTO.getExplanation()));
+            question.setType(questionDTO.getType());
+            question.setActivity(activity);
+            activityUnitOfWork.questionRepository().save(question);
+
+            for (AnswerCreateDTO answerDTO : questionDTO.getAnswers()) {
+                Answer answer = new Answer();
+                answer.setText(answerDTO.getText());
+                answer.setIsCorrect(answerDTO.getIsCorrect());
+                answer.setPosition(answerDTO.getPosition());
+                answer.setQuestion(question);
+                activityUnitOfWork.answerRepository().save(answer);
+            }
+        }
+
+        return new GenericResponseDTO("Questões adicionadas com sucesso!", activity.getId());
     }
 
     @Transactional
@@ -298,6 +353,9 @@ public class ActivityService {
                     questionDTO.getStatement()
             );
 
+            question.setHint(blankToNull(questionDTO.getHint()));
+            question.setExplanation(blankToNull(questionDTO.getExplanation()));
+
             question.setType(
                     questionDTO.getType()
             );
@@ -321,6 +379,8 @@ public class ActivityService {
                         answerDTO.getIsCorrect()
                 );
 
+                answer.setPosition(answerDTO.getPosition());
+
                 answer.setQuestion(question);
 
                 activityUnitOfWork.answerRepository()
@@ -335,6 +395,90 @@ public class ActivityService {
                 "As atividades foram atualizadas com sucesso!",
                 activity.getId()
         );
+    }
+
+    /**
+     * Marca as questões já respondidas na tentativa atual, para o aluno retomar de onde parou.
+     * A tentativa atual são as respostas gravadas depois do último resultado finalizado
+     * (exercícios podem ser refeitos; respostas antigas não contam).
+     */
+    private void markAnsweredInCurrentAttempt(List<QuestionDTO> questions, UUID userId, UUID activityId) {
+        Optional<java.time.Instant> lastFinish = activityResultService.findLatestByUserAndActivity(userId, activityId)
+                .map(r -> r.getCompletedAt().atZone(clock.getZone()).toInstant());
+
+        Map<UUID, UserAnswer> current = new HashMap<>();
+        for (UserAnswer ua : userAnswerService.findByUserAndActivity(userId, activityId)) {
+            if (lastFinish.isEmpty() || (ua.getUpdatedDateAt() != null && ua.getUpdatedDateAt().isAfter(lastFinish.get()))) {
+                current.put(ua.getQuestion().getId(), ua);
+            }
+        }
+
+        fillAnswers(questions, current);
+    }
+
+    /**
+     * Para cada questão respondida, preenche a resposta do aluno, a correta e a explicação.
+     * Questões sem resposta ficam como estão (sem revelar o gabarito).
+     */
+    private void fillAnswers(List<QuestionDTO> questions, Map<UUID, UserAnswer> answersByQuestion) {
+        questions.forEach(q -> {
+            UserAnswer ua = answersByQuestion.get(q.getId());
+            if (ua == null) return;
+            q.setAnswered(true);
+            q.setAnsweredCorrectly(Boolean.TRUE.equals(ua.getIsCorrect()));
+
+            Question question = ua.getQuestion();
+            Answer correct = answerService.findCorrectByQuestion(question);
+            q.setSelectedAnswerId(ua.getAnswer() != null ? ua.getAnswer().getId() : null);
+            q.setCorrectAlternativeId(correct != null ? correct.getId() : null);
+            boolean drag = question.getType() == QuestionType.ORDER || question.getType() == QuestionType.DRAG_BLANKS;
+            q.setCorrectAnswerText(drag ? answerService.keyText(question) : correct != null ? correct.getText() : null);
+            q.setExplanation(question.getExplanation());
+        });
+    }
+
+    /**
+     * Revisão de um exercício já feito, a partir da tela de progresso: mostra a última
+     * resposta do aluno em cada questão, a resposta correta e a explicação.
+     */
+    @Transactional(readOnly = true)
+    public ActivityDTO getReview(UUID activityId) {
+        User user = currentUserProvider.getAuthenticatedUser();
+        Activity activity = activityQueryService.findById(activityId);
+
+        List<QuestionDTO> questions = questionService.findQuestionDTOsByActivity(activityId);
+
+        Map<UUID, UserAnswer> latest = new HashMap<>();
+        for (UserAnswer ua : userAnswerService.findByUserAndActivity(user.getId(), activityId)) {
+            latest.merge(ua.getQuestion().getId(), ua, (a, b) ->
+                    b.getUpdatedDateAt() != null && (a.getUpdatedDateAt() == null || b.getUpdatedDateAt().isAfter(a.getUpdatedDateAt())) ? b : a);
+        }
+        fillAnswers(questions, latest);
+
+        ActivityDTO dto = new ActivityDTO();
+        dto.setId(activity.getId());
+        dto.setTitle(activity.getTitle());
+        dto.setType(activity.getType().name());
+        fillContext(dto, activity);
+        dto.setQuestions(questions);
+        dto.setAlreadyCompleted(activityResultService.findLatestByUserAndActivity(user.getId(), activityId).isPresent());
+        return dto;
+    }
+
+    /** Unidade, evento e nota mínima: contexto exibido na tela do exercício. */
+    private static void fillContext(ActivityDTO dto, Activity activity) {
+        Unit unit = activity.getUnit();
+        HistoryEvent event = activity.getHistoryEvent();
+        if (event == null && unit != null) {
+            event = unit.getHistoryEvent();
+        }
+        dto.setUnitTitle(unit != null ? unit.getTitle() : null);
+        dto.setEventTitle(event != null ? event.getName() : null);
+        dto.setMinimumScore(activity.getMinimumScore());
+    }
+
+    private static String blankToNull(String value) {
+        return value == null || value.isBlank() ? null : value.trim();
     }
 
     private boolean isEventCompleted(UUID eventId, User user) {
@@ -370,6 +514,7 @@ public class ActivityService {
                 dto.setId(activity.getId());
                 dto.setTitle(activity.getTitle());
                 dto.setType(activity.getType().name());
+                fillContext(dto, activity);
                 dto.setQuestions(List.of());
                 dto.setAlreadyCompleted(true);
                 dto.setPreviousResult(prev);
@@ -378,6 +523,7 @@ public class ActivityService {
         }
 
         List<QuestionDTO> questions = questionService.findQuestionDTOsByActivity(activityId);
+        markAnsweredInCurrentAttempt(questions, user.getId(), activityId);
 
         questions.forEach(question -> {
             if (question.getAlternatives() != null) {
@@ -391,6 +537,7 @@ public class ActivityService {
         dto.setId(activity.getId());
         dto.setTitle(activity.getTitle());
         dto.setType(activity.getType().name());
+        fillContext(dto, activity);
         dto.setQuestions(questions);
         dto.setAlreadyCompleted(false);
         dto.setPreviousResult(null);
@@ -416,14 +563,13 @@ public class ActivityService {
     }
 
     private ActivityDTO toDTO(Activity activity) {
-        return new ActivityDTO(
-                activity.getId(),
-                activity.getTitle(),
-                activity.getType().name(),
-                List.of(),
-                false,
-                null
-        );
+        ActivityDTO dto = new ActivityDTO();
+        dto.setId(activity.getId());
+        dto.setTitle(activity.getTitle());
+        dto.setType(activity.getType().name());
+        fillContext(dto, activity);
+        dto.setQuestions(List.of());
+        return dto;
     }
 
     @Transactional
@@ -443,13 +589,54 @@ public class ActivityService {
         }
 
         if (question.getType() == QuestionType.FILL_IN_THE_BLANK) {
-            Answer correct = answerService.findCorrectByQuestion(question);
+            List<Answer> accepted = answerService.findAllCorrectByQuestion(question);
+            Answer correct = accepted.isEmpty() ? null : accepted.get(0);
             String correctText = correct != null ? correct.getText() : "";
-            boolean isCorrect = correctText.trim().equalsIgnoreCase(
-                    request.getTypedAnswer() != null ? request.getTypedAnswer().trim() : ""
-            );
-            userAnswerService.saveAnswer(user, question, correct, isCorrect);
-            return new AnswerResponseDTO(question.getId(), isCorrect, null, correctText, List.of());
+            Answer matched = accepted.stream()
+                    .filter(a -> TextNormalizer.equivalent(a.getText(), request.getTypedAnswer()))
+                    .findFirst()
+                    .orElse(null);
+            boolean isCorrect = matched != null;
+            userAnswerService.saveAnswer(user, question, isCorrect ? matched : correct, isCorrect);
+            return new AnswerResponseDTO(question.getId(), isCorrect, null, correctText, question.getExplanation(), List.of());
+        }
+
+        if (question.getType() == QuestionType.ORDER || question.getType() == QuestionType.DRAG_BLANKS) {
+            List<Answer> key = answerService.dragKey(question);
+            List<UUID> sent = request.getOrderedAnswerIds() == null ? List.of() : request.getOrderedAnswerIds();
+            if (key.isEmpty()) {
+                throw new BadRequestException("Esta questão está sem gabarito. Avise o professor.");
+            }
+            if (sent.size() != key.size()) {
+                throw new BadRequestException(question.getType() == QuestionType.ORDER
+                        ? "Coloque todos os blocos na ordem."
+                        : "Preencha todas as lacunas.");
+            }
+            Map<UUID, Answer> byId = new HashMap<>();
+            question.getAnswers().forEach(a -> byId.put(a.getId(), a));
+            boolean isCorrect = true;
+            for (int i = 0; i < key.size(); i++) {
+                Answer chosen = byId.get(sent.get(i));
+                if (chosen == null) {
+                    throw new BadRequestException("Resposta não pertence à pergunta.");
+                }
+                // Compara pelo texto: dois blocos iguais podem trocar de lugar sem errar.
+                if (!TextNormalizer.equivalent(chosen.getText(), key.get(i).getText())) {
+                    isCorrect = false;
+                }
+            }
+            userAnswerService.saveAnswer(user, question, null, isCorrect);
+            return new AnswerResponseDTO(question.getId(), isCorrect, null, answerService.keyText(question), question.getExplanation(), List.of());
+        }
+
+        if (question.getType() == QuestionType.ASSOCIATION) {
+            // Associação é apenas para leitura no app: registrar como respondida para não travar o finish.
+            userAnswerService.saveAnswer(user, question, null, true);
+            return new AnswerResponseDTO(question.getId(), true, null, null, question.getExplanation(), List.of());
+        }
+
+        if (request.getSelectedAlternativeId() == null) {
+            throw new BadRequestException("Selecione uma alternativa.");
         }
 
         Answer selected = answerService.findById(request.getSelectedAlternativeId());
@@ -468,7 +655,8 @@ public class ActivityService {
                 question.getId(),
                 isCorrect,
                 correct != null ? correct.getId() : null,
-                null,
+                correct != null ? correct.getText() : null,
+                question.getExplanation(),
                 List.of()
         );
     }
@@ -530,7 +718,7 @@ public class ActivityService {
                 total,
                 correct,
                 approved,
-                LocalDateTime.now()
+                LocalDateTime.now(clock)
         );
 
         return new ActivityResultResponseDTO(
@@ -602,6 +790,9 @@ public class ActivityService {
                                     question.getStatement()
                             );
 
+                            questionDTO.setHint(question.getHint());
+                            questionDTO.setExplanation(question.getExplanation());
+
                             questionDTO.setType(
                                     question.getType()
                             );
@@ -624,6 +815,10 @@ public class ActivityService {
 
                                                 answerDTO.setIsCorrect(
                                                         answer.getIsCorrect()
+                                                );
+
+                                                answerDTO.setPosition(
+                                                        answer.getPosition()
                                                 );
 
                                                 return answerDTO;

@@ -40,6 +40,7 @@ public class HistoryEventMapper {
         entity.setPeriodDescription(dto.getPeriodDescription());
         entity.setEventType(dto.getEventType());
         entity.setIntroText(dto.getIntroText());
+        entity.setBnccSkills(dto.getBnccSkills());
         entity.setImageUrl(dto.getImageUrl());
     }
 }

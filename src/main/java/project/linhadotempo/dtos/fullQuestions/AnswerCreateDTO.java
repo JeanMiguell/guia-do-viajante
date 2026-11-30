@@ -10,4 +10,7 @@ public class AnswerCreateDTO {
     private String text;
 
     private Boolean isCorrect;
+
+    /** ORDER: lugar certo do bloco. DRAG_BLANKS: número da lacuna (null nos distratores). */
+    private Integer position;
 }

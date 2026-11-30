@@ -23,6 +23,7 @@ public class UnitContentCreateDTO {
     private String content;
 
     private String imageUrl;
+    private String imageCaption;
 
     @NotNull
     private Integer pageOrder;

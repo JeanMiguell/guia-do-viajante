@@ -99,6 +99,10 @@ public class ActivityResultService {
         return repository.findByUserIdAndActivityId(userId, activityId);
     }
 
+    public Optional<ActivityResult> findLatestByUserAndActivity(UUID userId, UUID activityId) {
+        return repository.findFirstByUserIdAndActivityIdOrderByCompletedAtDesc(userId, activityId);
+    }
+
     public void saveResult(
             User user,
             Activity activity,

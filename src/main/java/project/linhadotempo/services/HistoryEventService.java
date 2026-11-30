@@ -26,6 +26,8 @@ import java.util.UUID;
 @RequiredArgsConstructor
 public class HistoryEventService {
 
+    private static final String EVENT_NOT_FOUND = "Não há evento histórico encontrado com o ID fornecido.";
+
     private final HistoryEventRepository historyEventRepository;
     private final HistoryEventMapper historyEventMapper;
     private final UserUnitProgressService userUnitProgressService;
@@ -42,7 +44,7 @@ public class HistoryEventService {
 
         HistoryEvent historyEvent = historyEventRepository.findById(historyEventId)
                 .orElseThrow(() -> new ResourceNotFoundException(
-                        "Não há evento histórico encontrado com o ID fornecido."
+                        EVENT_NOT_FOUND
                 ));
 
         return historyEventMapper.toResponseDTO(historyEvent);
@@ -89,6 +91,7 @@ public class HistoryEventService {
                     dto.setPeriodDescription(event.getPeriodDescription());
                     dto.setEventType(event.getEventType());
                     dto.setIntroText(event.getIntroText());
+                    dto.setBnccSkills(event.getBnccSkills());
                     dto.setImageUrl(event.getImageUrl());
 
                     return dto;
@@ -104,7 +107,7 @@ public class HistoryEventService {
         User user = currentUserProvider.getAuthenticatedUser();
 
         HistoryEvent historyEvent = historyEventRepository.findById(historyEventId)
-                .orElseThrow(() -> new ResourceNotFoundException("Não há evento histórico encontrado com o ID fornecido."));
+                .orElseThrow(() -> new ResourceNotFoundException(EVENT_NOT_FOUND));
 
         validateTimelineAccess(historyEvent.getTimeline(), user);
 
@@ -123,7 +126,7 @@ public class HistoryEventService {
 
         HistoryEvent historyEvent = historyEventRepository.findById(historyEventId)
                 .orElseThrow(() -> new ResourceNotFoundException(
-                        "Não há evento histórico encontrado com o ID fornecido."
+                        EVENT_NOT_FOUND
                 ));
 
         validateTimelineAccess(historyEvent.getTimeline(), user);
@@ -228,10 +231,15 @@ public class HistoryEventService {
 
             HistoryEventDTO dto = historyEventMapper.toDTO(projection);
 
-            boolean unlocked = previousCompleted;
-
             boolean completed = userUnitProgressService
                     .isEventCompleted(user.getId(), projection.getId());
+
+            // Liberado se o anterior foi concluído ou se o aluno já começou este evento.
+            // Assim, um evento novo inserido no meio da linha do tempo não tranca
+            // quem já estava estudando os eventos seguintes.
+            boolean unlocked = previousCompleted
+                    || completed
+                    || !userUnitProgressService.getProgressMapByEvent(user.getId(), projection.getId()).isEmpty();
 
             if (unlocked) {
                 unlockedCount++;
@@ -244,6 +252,7 @@ public class HistoryEventService {
             }
 
             dto.setUnlocked(unlocked);
+            dto.setCompleted(completed);
 
             events.add(dto);
         }

@@ -36,6 +36,8 @@ public class HistoryEventCreateFullDTO {
     @NotBlank
     private String introText;
 
+    private String bnccSkills;
+
     private String imageUrl;
 
     @NotEmpty

@@ -16,6 +16,9 @@ public class ActivityDTO {
     private UUID id;
     private String title;
     private String type;
+    private String unitTitle;
+    private String eventTitle;
+    private Integer minimumScore;
     private List<QuestionDTO> questions;
     private boolean alreadyCompleted;
     private ActivityResultResponseDTO previousResult;

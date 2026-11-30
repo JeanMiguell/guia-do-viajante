@@ -11,6 +11,9 @@ public interface QuestionRepository extends JpaRepository<Question, UUID> {
 
     List<Question> findByActivityId(UUID activityId);
 
+    /** Questões na ordem em que foram criadas (a mesma ordem sempre, para o aluno retomar de onde parou). */
+    List<Question> findByActivityIdOrderByCreatedDateAtAscIdAsc(UUID activityId);
+
     @Query("""
     SELECT COUNT(q)
     FROM Question q

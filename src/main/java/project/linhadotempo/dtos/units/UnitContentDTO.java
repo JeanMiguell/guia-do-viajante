@@ -24,6 +24,9 @@ public class UnitContentDTO {
     @Schema(example = "https://image-url.com")
     private String imageUrl;
 
+    @Schema(example = "Ilustração: a frota de Cabral no Atlântico.")
+    private String imageCaption;
+
     @Schema(example = "1")
     private Integer pageOrder;
 

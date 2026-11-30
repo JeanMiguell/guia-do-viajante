@@ -1,5 +1,6 @@
 package project.linhadotempo.controllers;
 
+import project.linhadotempo.constants.ApiDocs;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
@@ -43,7 +44,7 @@ public class TimelineController {
     )
     @ApiResponses(value = {
             @ApiResponse(responseCode = "200", description = "Lista de timelines retornada com sucesso"),
-            @ApiResponse(responseCode = "401", description = "Usuário não autenticado"),
+            @ApiResponse(responseCode = "401", description = ApiDocs.UNAUTHORIZED),
             @ApiResponse(responseCode = "403", description = "Acesso negado")
     })
     @GetMapping
@@ -62,8 +63,8 @@ public class TimelineController {
     @Operation(summary = "Criar linha do tempo completa com eventos, unidades e conteúdos.")
     @ApiResponses(value = {
             @ApiResponse(responseCode = "201", description = "Linha do tempo criada com sucesso."),
-            @ApiResponse(responseCode = "400", description = "Dados inválidos."),
-            @ApiResponse(responseCode = "401", description = "Usuário não autenticado.")
+            @ApiResponse(responseCode = "400", description = ApiDocs.INVALID_DATA),
+            @ApiResponse(responseCode = "401", description = ApiDocs.UNAUTHORIZED)
     })
     public GenericResponseDTO createFullTimeline(
             @Valid @RequestBody TimelineFullCreateDTO dto
@@ -77,9 +78,9 @@ public class TimelineController {
     @Operation(summary = "Atualizar linha do tempo completa.")
     @ApiResponses(value = {
             @ApiResponse(responseCode = "200", description = "Linha do tempo atualizada com sucesso."),
-            @ApiResponse(responseCode = "400", description = "Dados inválidos."),
-            @ApiResponse(responseCode = "401", description = "Usuário não autenticado."),
-            @ApiResponse(responseCode = "404", description = "Linha do tempo não encontrada.")
+            @ApiResponse(responseCode = "400", description = ApiDocs.INVALID_DATA),
+            @ApiResponse(responseCode = "401", description = ApiDocs.UNAUTHORIZED),
+            @ApiResponse(responseCode = "404", description = ApiDocs.TIMELINE_NOT_FOUND)
     })
     public GenericResponseDTO updateFullTimeline(
             @PathVariable UUID timelineId,
@@ -97,8 +98,8 @@ public class TimelineController {
     @Operation(summary = "Buscar linha do tempo completa.")
     @ApiResponses(value = {
             @ApiResponse(responseCode = "200", description = "Linha do tempo encontrada."),
-            @ApiResponse(responseCode = "401", description = "Usuário não autenticado."),
-            @ApiResponse(responseCode = "404", description = "Linha do tempo não encontrada.")
+            @ApiResponse(responseCode = "401", description = ApiDocs.UNAUTHORIZED),
+            @ApiResponse(responseCode = "404", description = ApiDocs.TIMELINE_NOT_FOUND)
     })
     public TimelineFullDTO findFullById(
             @PathVariable UUID timelineId
@@ -113,9 +114,9 @@ public class TimelineController {
     )
     @ApiResponses(value = {
             @ApiResponse(responseCode = "200", description = "Linha do tempo retornada com sucesso"),
-            @ApiResponse(responseCode = "401", description = "Usuário não autenticado"),
+            @ApiResponse(responseCode = "401", description = ApiDocs.UNAUTHORIZED),
             @ApiResponse(responseCode = "403", description = "Acesso negado à timeline"),
-            @ApiResponse(responseCode = "404", description = "Linha do tempo não encontrada")
+            @ApiResponse(responseCode = "404", description = ApiDocs.TIMELINE_NOT_FOUND)
     })
     @GetMapping("/{timelineId}")
     public TimelineDTO getTimelineById(
@@ -130,8 +131,8 @@ public class TimelineController {
     @Operation(summary = "Criar linha do tempo")
     @ApiResponses(value = {
             @ApiResponse(responseCode = "201", description = "Linha do tempo criada com sucesso."),
-            @ApiResponse(responseCode = "400", description = "Dados inválidos."),
-            @ApiResponse(responseCode = "401", description = "Usuário não autenticado.")
+            @ApiResponse(responseCode = "400", description = ApiDocs.INVALID_DATA),
+            @ApiResponse(responseCode = "401", description = ApiDocs.UNAUTHORIZED)
     })
     public GenericResponseDTO create(
             @Valid @RequestBody TimelineCreateDTO dto
@@ -144,7 +145,7 @@ public class TimelineController {
     @Operation(summary = "Buscar linha do tempo por ID.")
     @ApiResponses(value = {
             @ApiResponse(responseCode = "200", description = "Linha do tempo encontrada."),
-            @ApiResponse(responseCode = "404", description = "Linha do tempo não encontrada.")
+            @ApiResponse(responseCode = "404", description = ApiDocs.TIMELINE_NOT_FOUND)
     })
     public TimelineListDTO findById(
             @PathVariable UUID timelineId
@@ -158,9 +159,9 @@ public class TimelineController {
     @Operation(summary = "Atualizar linha do tempo.")
     @ApiResponses(value = {
             @ApiResponse(responseCode = "200", description = "Linha do tempo atualizada com sucesso."),
-            @ApiResponse(responseCode = "400", description = "Dados inválidos."),
-            @ApiResponse(responseCode = "401", description = "Usuário não autenticado."),
-            @ApiResponse(responseCode = "404", description = "Linha do tempo não encontrada.")
+            @ApiResponse(responseCode = "400", description = ApiDocs.INVALID_DATA),
+            @ApiResponse(responseCode = "401", description = ApiDocs.UNAUTHORIZED),
+            @ApiResponse(responseCode = "404", description = ApiDocs.TIMELINE_NOT_FOUND)
     })
     public GenericResponseDTO update(
             @PathVariable UUID timelineId,
@@ -175,8 +176,8 @@ public class TimelineController {
     @Operation(summary = "Remover linha do tempo.")
     @ApiResponses(value = {
             @ApiResponse(responseCode = "200", description = "Linha do tempo removida com sucesso."),
-            @ApiResponse(responseCode = "401", description = "Usuário não autenticado."),
-            @ApiResponse(responseCode = "404", description = "Linha do tempo não encontrada.")
+            @ApiResponse(responseCode = "401", description = ApiDocs.UNAUTHORIZED),
+            @ApiResponse(responseCode = "404", description = ApiDocs.TIMELINE_NOT_FOUND)
     })
     public GenericResponseDTO delete(
             @PathVariable UUID timelineId

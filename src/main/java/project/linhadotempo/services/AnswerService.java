@@ -7,6 +7,7 @@ import project.linhadotempo.models.Answer;
 import project.linhadotempo.models.Question;
 import project.linhadotempo.repositories.AnswerRepository;
 
+import java.util.Comparator;
 import java.util.List;
 import java.util.UUID;
 
@@ -21,12 +22,34 @@ public class AnswerService {
                 .orElseThrow(() -> new RuntimeException("Resposta não encontrada"));
     }
 
+    /** Resposta correta principal (a cadastrada primeiro). */
     public Answer findCorrectByQuestion(Question question) {
+        List<Answer> correct = findAllCorrectByQuestion(question);
+        return correct.isEmpty() ? null : correct.get(0);
+    }
+
+    /** Todas as respostas aceitas, da mais antiga para a mais nova (lacuna pode aceitar variações). */
+    public List<Answer> findAllCorrectByQuestion(Question question) {
         return question.getAnswers()
                 .stream()
                 .filter(a -> Boolean.TRUE.equals(a.getIsCorrect()))
-                .findFirst()
-                .orElse(null);
+                .sorted(Comparator.comparing(Answer::getCreatedDateAt, Comparator.nullsLast(Comparator.naturalOrder())))
+                .toList();
+    }
+
+    /** ORDER e DRAG_BLANKS: as respostas certas na ordem das posições (o gabarito). */
+    public List<Answer> dragKey(Question question) {
+        return question.getAnswers()
+                .stream()
+                .filter(a -> Boolean.TRUE.equals(a.getIsCorrect()) && a.getPosition() != null)
+                .sorted(Comparator.comparing(Answer::getPosition))
+                .toList();
+    }
+
+    /** Gabarito em texto, para mostrar ao aluno: "A → B → C" (ordem) ou "A, B" (lacunas). */
+    public String keyText(Question question) {
+        String sep = question.getType() == project.linhadotempo.enums.QuestionType.ORDER ? " → " : ", ";
+        return String.join(sep, dragKey(question).stream().map(Answer::getText).toList());
     }
 
     public AlternativeDTO toDTO(Answer answer) {

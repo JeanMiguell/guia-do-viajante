@@ -1,5 +1,6 @@
 package project.linhadotempo.controllers;
 
+import project.linhadotempo.constants.ApiDocs;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
@@ -32,13 +33,13 @@ public class ElementController {
     @ApiResponses(value = {
             @ApiResponse(responseCode = "200", description = "Elementos retornados com sucesso"),
             @ApiResponse(responseCode = "404", description = "Conteúdo não encontrado"),
-            @ApiResponse(responseCode = "401", description = "Não autenticado")
+            @ApiResponse(responseCode = "401", description = ApiDocs.UNAUTHORIZED)
     })
     @GetMapping("/{contentId}/elements")
     public List<ElementDTO> getElements(
             @Parameter(
                     description = "ID do conteúdo da unidade",
-                    example = "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+                    example = ApiDocs.EXAMPLE_UUID,
                     required = true
             )
             @PathVariable UUID contentId

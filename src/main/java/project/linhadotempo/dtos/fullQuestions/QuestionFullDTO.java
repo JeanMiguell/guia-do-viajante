@@ -15,6 +15,10 @@ public class QuestionFullDTO {
 
     private String statement;
 
+    private String hint;
+
+    private String explanation;
+
     private QuestionType type;
 
     private List<AnswerFullDTO> answers;

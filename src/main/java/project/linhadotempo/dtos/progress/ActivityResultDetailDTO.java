@@ -25,4 +25,7 @@ public class ActivityResultDetailDTO {
     private Boolean approved;
     private LocalDateTime completedAt;
     private List<QuestionAnswerDetailDTO> questions;
+
+    /** Nota mínima da atividade (para o professor comparar com a nota do aluno). */
+    private Integer minimumScore;
 }

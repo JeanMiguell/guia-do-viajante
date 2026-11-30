@@ -1,5 +1,6 @@
 package project.linhadotempo.controllers;
 
+import project.linhadotempo.constants.ApiDocs;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
@@ -39,7 +40,7 @@ public class HistoryEventController {
     )
     @ApiResponses(value = {
             @ApiResponse(responseCode = "200", description = "Eventos retornados com sucesso"),
-            @ApiResponse(responseCode = "404", description = "Linha do tempo não encontrada"),
+            @ApiResponse(responseCode = "404", description = ApiDocs.TIMELINE_NOT_FOUND),
             @ApiResponse(responseCode = "401", description = "Não autorizado")
     })
     public ResponseEntity<List<HistoryEventDTO>> findAllByTimelineId(
@@ -55,8 +56,8 @@ public class HistoryEventController {
     @Operation(summary = "Criar evento histórico relacionado a uma linha do tempo.")
     @ApiResponses(value = {
             @ApiResponse(responseCode = "201", description = "Evento histórico criado com sucesso."),
-            @ApiResponse(responseCode = "400", description = "Dados inválidos."),
-            @ApiResponse(responseCode = "401", description = "Usuário não autenticado.")
+            @ApiResponse(responseCode = "400", description = ApiDocs.INVALID_DATA),
+            @ApiResponse(responseCode = "401", description = ApiDocs.UNAUTHORIZED)
     })
     public GenericResponseDTO create(
             @PathVariable UUID timelineId,
@@ -70,9 +71,9 @@ public class HistoryEventController {
     @Operation(summary = "Atualizar evento histórico.")
     @ApiResponses(value = {
             @ApiResponse(responseCode = "200", description = "Evento histórico atualizado com sucesso."),
-            @ApiResponse(responseCode = "400", description = "Dados inválidos."),
-            @ApiResponse(responseCode = "401", description = "Usuário não autenticado."),
-            @ApiResponse(responseCode = "404", description = "Evento histórico não encontrado.")
+            @ApiResponse(responseCode = "400", description = ApiDocs.INVALID_DATA),
+            @ApiResponse(responseCode = "401", description = ApiDocs.UNAUTHORIZED),
+            @ApiResponse(responseCode = "404", description = ApiDocs.EVENT_NOT_FOUND)
     })
     public GenericResponseDTO update(
             @PathVariable UUID historyEventId,
@@ -90,7 +91,7 @@ public class HistoryEventController {
     @Operation(summary = "Buscar evento histórico por ID.")
     @ApiResponses(value = {
             @ApiResponse(responseCode = "200", description = "Evento histórico encontrado."),
-            @ApiResponse(responseCode = "404", description = "Evento histórico não encontrado.")
+            @ApiResponse(responseCode = "404", description = ApiDocs.EVENT_NOT_FOUND)
     })
     public HistoryEventDTO findById(
             @PathVariable UUID historyEventId
@@ -106,8 +107,8 @@ public class HistoryEventController {
     @Operation(summary = "Remover evento histórico.")
     @ApiResponses(value = {
             @ApiResponse(responseCode = "200", description = "Evento histórico removido com sucesso."),
-            @ApiResponse(responseCode = "401", description = "Usuário não autenticado."),
-            @ApiResponse(responseCode = "404", description = "Evento histórico não encontrado.")
+            @ApiResponse(responseCode = "401", description = ApiDocs.UNAUTHORIZED),
+            @ApiResponse(responseCode = "404", description = ApiDocs.EVENT_NOT_FOUND)
     })
     public GenericResponseDTO delete(
             @PathVariable UUID historyEventId

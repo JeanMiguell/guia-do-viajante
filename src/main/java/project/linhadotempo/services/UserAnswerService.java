@@ -1,5 +1,7 @@
 package project.linhadotempo.services;
 
+import java.time.Clock;
+
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import project.linhadotempo.models.Answer;
@@ -17,6 +19,8 @@ import java.util.UUID;
 public class UserAnswerService {
 
     private final UserAnswerRepository repository;
+    private final Clock clock;
+    private final ReviewService reviewService;
 
     public int countCorrectByUnit(UUID userId, UUID unitId) {
         return repository.countCorrectByUserAndUnit(userId, unitId);
@@ -39,7 +43,14 @@ public class UserAnswerService {
         }
         entity.setAnswer(answer);
         entity.setIsCorrect(isCorrect);
+        // Sempre marca a data: a retomada usa updatedDateAt para saber se a resposta é da tentativa atual.
+        entity.setUpdatedDateAt(java.time.Instant.now(clock));
         repository.save(entity);
+
+        // Errou no exercício: a questão entra na revisão.
+        if (!isCorrect) {
+            reviewService.recordWrong(user, question);
+        }
     }
 
     public List<UserAnswer> findByUserAndActivity(UUID userId, UUID activityId) {

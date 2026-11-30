@@ -34,7 +34,7 @@ public class QuestionService {
     }
 
     public List<QuestionDTO> findQuestionDTOsByActivity(UUID activityId) {
-        List<Question> questions = questionRepository.findByActivityId(activityId);
+        List<Question> questions = questionRepository.findByActivityIdOrderByCreatedDateAtAscIdAsc(activityId);
 
         return questions.stream()
                 .map(this::toDTO)
@@ -47,6 +47,13 @@ public class QuestionService {
                 question.getId(),
                 question.getStatement(),
                 question.getType().name(),
+                null,
+                null,
+                question.getHint(),
+                false,
+                null,
+                null,
+                null,
                 null,
                 null
         );

@@ -19,5 +19,7 @@ public class AnswerResponseDTO {
 
     private String correctAnswerText;
 
+    private String explanation;
+
     private List<String> unlockedAchievements;
 }
